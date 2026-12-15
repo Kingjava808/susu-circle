@@ -1,19 +1,51 @@
 
+import { useState } from "react";
 import MemberRow from "./MemberRow";
 
-function GroupCard({ group }) {
+function GroupCard({
+  group,
+  onTogglePayment,
+  onAddMember,
+  onRemoveMember,
+}) {
+  const [showForm, setShowForm] = useState(false);
+  const [memberName, setMemberName] = useState("");
+  const [paidStatus, setPaidStatus] = useState("pending");
+
   const paidCount = group.members.filter(
     (member) => member.paid
   ).length;
 
+  const pendingCount = group.members.length - paidCount;
+  const totalCollected = paidCount * group.contributionAmount;
+  const totalDue = pendingCount * group.contributionAmount;
+
+  const progress =
+    group.members.length === 0
+      ? 0
+      : Math.round((paidCount / group.members.length) * 100);
+
+  function handleAddMember(event) {
+    event.preventDefault();
+
+    if (!memberName.trim()) return;
+
+    onAddMember(
+      group.id,
+      memberName.trim(),
+      paidStatus === "paid"
+    );
+
+    setMemberName("");
+    setPaidStatus("pending");
+    setShowForm(false);
+  }
+
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-lg transition duration-300 hover:-translate-y-1 hover:border-emerald-500/50">
+    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-lg transition duration-300 hover:border-emerald-500/50">
       <div className="mb-5 flex items-start justify-between">
         <div>
-          <h3 className="text-xl font-bold text-white">
-            {group.name}
-          </h3>
-
+          <h3 className="text-xl font-bold text-white">{group.name}</h3>
           <p className="mt-1 text-sm text-slate-400">
             {group.frequency} contributions
           </p>
@@ -24,46 +56,124 @@ function GroupCard({ group }) {
         </span>
       </div>
 
-      <div className="mb-6 rounded-xl bg-slate-800/70 p-4">
+      <div className="mb-5 rounded-xl bg-slate-800/70 p-4">
         <p className="text-sm text-slate-400">
-          Contribution amount
+          Contribution per member
         </p>
-
         <p className="mt-1 text-2xl font-bold text-white">
           GH₵{group.contributionAmount.toFixed(2)}
         </p>
       </div>
 
-      <div className="mb-3 flex items-center justify-between">
-        <h4 className="font-semibold text-white">
-          Group Members
-        </h4>
+      <div className="mb-5 grid grid-cols-2 gap-3">
+        <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3">
+          <p className="text-xs text-slate-400">Total collected</p>
+          <p className="mt-1 font-bold text-emerald-400">
+            GH₵{totalCollected.toFixed(2)}
+          </p>
+        </div>
 
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
+          <p className="text-xs text-slate-400">Still due</p>
+          <p className="mt-1 font-bold text-amber-400">
+            GH₵{totalDue.toFixed(2)}
+          </p>
+        </div>
+      </div>
+
+      <div className="mb-3 flex items-center justify-between">
+        <h4 className="font-semibold text-white">Group Members</h4>
         <span className="text-xs text-slate-400">
-          {paidCount}/{group.members.length} paid
+          {paidCount} of {group.members.length} members paid
         </span>
       </div>
 
       <div>
-        {group.members.map((member) => (
-          <MemberRow key={member.id} member={member} />
-        ))}
+        {group.members.length === 0 ? (
+          <p className="py-4 text-center text-sm text-slate-500">
+            No members in this group yet.
+          </p>
+        ) : (
+          group.members.map((member) => (
+            <MemberRow
+              key={member.id}
+              member={member}
+              onToggle={() => onTogglePayment(group.id, member.id)}
+              onRemove={() => onRemoveMember(group.id, member.id)}
+            />
+          ))
+        )}
       </div>
+
+     <button
+  type="button"
+  onClick={() => {
+    setShowForm(!showForm);
+    console.log("showForm:", !showForm);
+  }}
+  className="mt-4 w-full rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-white"
+>
+  {showForm ? "CANCEL FORM" : "OPEN ADD MEMBER FORM"}
+</button>
+
+<div className="mt-4 rounded-lg bg-blue-600 p-4 text-white">
+  React state: {String(showForm)}
+</div>
+
+      {showForm && (
+        <form
+          onSubmit={handleAddMember}
+          className="mt-4 space-y-3 rounded-xl border border-slate-700 bg-slate-800/50 p-4"
+        >
+          <div>
+            <label className="mb-1 block text-sm text-slate-300">
+              Member Name
+            </label>
+
+            <input
+              type="text"
+              value={memberName}
+              onChange={(event) => setMemberName(event.target.value)}
+              placeholder="Enter member's name"
+              required
+              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-emerald-400"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm text-slate-300">
+              Payment Status
+            </label>
+
+            <select
+              value={paidStatus}
+              onChange={(event) => setPaidStatus(event.target.value)}
+              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-emerald-400"
+            >
+              <option value="pending">Pending</option>
+              <option value="paid">Paid</option>
+            </select>
+          </div>
+
+          <button
+            type="submit"
+            className="w-full rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-emerald-400"
+          >
+            Save Member
+          </button>
+        </form>
+      )}
 
       <div className="mt-5 border-t border-slate-800 pt-4">
         <div className="mb-2 flex justify-between text-xs text-slate-400">
           <span>Contribution progress</span>
-          <span>
-            {Math.round((paidCount / group.members.length) * 100)}%
-          </span>
+          <span>{progress}%</span>
         </div>
 
         <div className="h-2 overflow-hidden rounded-full bg-slate-700">
           <div
-            className="h-full rounded-full bg-emerald-400"
-            style={{
-              width: `${(paidCount / group.members.length) * 100}%`,
-            }}
+            className="h-full rounded-full bg-emerald-400 transition-all duration-300"
+            style={{ width: `${progress}%` }}
           />
         </div>
       </div>
