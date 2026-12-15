@@ -70,7 +70,7 @@ function App() {
             </p>
           </div>
 
-          <GroupList groups={groups} />
+          <GroupList groups={[]} />
         </section>
       </main>
 

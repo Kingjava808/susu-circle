@@ -86,3 +86,7 @@ This project will be expanded in subsequent weeks with React state, forms, contr
 Built as part of the CodeTrain Africa React learning journey.
 
 **Developer:** Emmanuel Divine Anderson
+
+## Application Preview
+
+![Susu Circle Dashboard](screenshots/dashboard.png)
