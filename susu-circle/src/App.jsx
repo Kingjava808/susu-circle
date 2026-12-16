@@ -1,10 +1,81 @@
-import { useState } from "react";
-import Header from "./components/Header";
-import GroupList from "./components/GroupList";
-import initialGroups from "./data/groups";
+
+import { useEffect, useState } from "react";
+import { Routes, Route } from "react-router-dom";
+
+import Navbar from "./Components/Navbar";
+import Home from "./Pages/Home";
+import Groups from "./Pages/Groups";
+import GroupDetails from "./Pages/GroupDetails";
+import NotFound from "./Pages/NotFound";
+
+const STORAGE_KEY = "susu-circle-groups";
 
 function App() {
-  const [groups, setGroups] = useState(initialGroups);
+  const [groups, setGroups] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  // Load groups from JSON and restore saved changes
+  useEffect(() => {
+    async function loadGroups() {
+      try {
+        const response = await fetch("/groups.json");
+
+        if (!response.ok) {
+          throw new Error("Unable to load savings groups.");
+        }
+
+        const initialGroups = await response.json();
+        const savedGroups = localStorage.getItem(STORAGE_KEY);
+
+        if (savedGroups) {
+          const parsedGroups = JSON.parse(savedGroups);
+
+          if (Array.isArray(parsedGroups)) {
+            setGroups(parsedGroups);
+          } else {
+            setGroups(initialGroups);
+          }
+        } else {
+          setGroups(initialGroups);
+        }
+
+        setError("");
+      } catch (err) {
+        const savedGroups = localStorage.getItem(STORAGE_KEY);
+
+        if (savedGroups) {
+          try {
+            const parsedGroups = JSON.parse(savedGroups);
+
+            if (Array.isArray(parsedGroups)) {
+              setGroups(parsedGroups);
+              setError("");
+            } else {
+              setError(err.message);
+            }
+          } catch {
+            setError("Saved data could not be read.");
+          }
+        } else {
+          setError(err.message);
+        }
+      } finally {
+        setLoading(false);
+        setIsLoaded(true);
+      }
+    }
+
+    loadGroups();
+  }, []);
+
+  // Save changes whenever groups are updated
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
+    }
+  }, [groups, isLoaded]);
 
   function toggleMemberPayment(groupId, memberId) {
     setGroups((currentGroups) =>
@@ -23,32 +94,32 @@ function App() {
     );
   }
 
-function addMember(groupId, memberName, paidStatus) {
-  if (!memberName || !memberName.trim()) return;
+  function addMember(groupId, memberName, paidStatus) {
+    if (!memberName || !memberName.trim()) return;
 
-  setGroups((currentGroups) =>
-    currentGroups.map((group) => {
-      if (group.id !== groupId) return group;
+    setGroups((currentGroups) =>
+      currentGroups.map((group) => {
+        if (group.id !== groupId) return group;
 
-      const nextId =
-        group.members.length > 0
-          ? Math.max(...group.members.map((member) => member.id)) + 1
-          : 1;
+        const nextId =
+          group.members.length > 0
+            ? Math.max(...group.members.map((member) => member.id)) + 1
+            : 1;
 
-      return {
-        ...group,
-        members: [
-          ...group.members,
-          {
-            id: nextId,
-            name: memberName.trim(),
-            paid: paidStatus,
-          },
-        ],
-      };
-    })
-  );
-}
+        return {
+          ...group,
+          members: [
+            ...group.members,
+            {
+              id: nextId,
+              name: memberName.trim(),
+              paid: paidStatus,
+            },
+          ],
+        };
+      })
+    );
+  }
 
   function removeMember(groupId, memberId) {
     setGroups((currentGroups) =>
@@ -65,78 +136,64 @@ function addMember(groupId, memberName, paidStatus) {
     );
   }
 
-  const totalGroups = groups.length;
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-emerald-400">
+        Loading your savings groups...
+      </div>
+    );
+  }
 
-  const totalMembers = groups.reduce(
-    (total, group) => total + group.members.length,
-    0
-  );
-
-  const totalPaid = groups.reduce(
-    (total, group) =>
-      total + group.members.filter((member) => member.paid).length,
-    0
-  );
+  if (error) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-950 text-white">
+        <p className="text-red-400">{error}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="rounded-lg bg-emerald-500 px-5 py-2 font-semibold text-slate-950"
+        >
+          Try Again
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-950">
-      <Header />
+      <Navbar />
 
-      <main className="mx-auto max-w-7xl px-6 py-10">
-        <section className="mb-10">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-emerald-400">
-            Your savings dashboard
-          </p>
+      <Routes>
+        <Route
+          path="/"
+          element={<Home groups={groups} />}
+        />
 
-          <h2 className="text-3xl font-bold text-white md:text-4xl">
-            Manage Your Savings Groups
-          </h2>
+        <Route
+          path="/groups"
+          element={
+            <Groups
+              groups={groups}
+              onTogglePayment={toggleMemberPayment}
+              onAddMember={addMember}
+              onRemoveMember={removeMember}
+            />
+          }
+        />
 
-          <p className="mt-3 max-w-2xl text-slate-400">
-            Keep track of your savings, monitor contributions, and grow
-            financially together.
-          </p>
-        </section>
+        <Route
+          path="/groups/:id"
+          element={
+            <GroupDetails
+              groups={groups}
+              onTogglePayment={toggleMemberPayment}
+              onAddMember={addMember}
+              onRemoveMember={removeMember}
+            />
+          }
+        />
 
-        <section className="mb-10 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p className="text-sm text-slate-400">Total Groups</p>
-            <h3 className="mt-2 text-3xl font-bold text-white">
-              {totalGroups}
-            </h3>
-          </div>
-
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p className="text-sm text-slate-400">Total Members</p>
-            <h3 className="mt-2 text-3xl font-bold text-white">
-              {totalMembers}
-            </h3>
-          </div>
-
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p className="text-sm text-slate-400">Members Paid</p>
-            <h3 className="mt-2 text-3xl font-bold text-emerald-400">
-              {totalPaid}
-            </h3>
-          </div>
-        </section>
-
-        <section>
-          <div className="mb-6">
-            <h3 className="text-xl font-bold text-white">Your Groups</h3>
-            <p className="mt-1 text-sm text-slate-400">
-              Overview of your savings circles and member contributions.
-            </p>
-          </div>
-
-          <GroupList
-            groups={groups}
-            onTogglePayment={toggleMemberPayment}
-            onAddMember={addMember}
-            onRemoveMember={removeMember}
-          />
-        </section>
-      </main>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
 
       <footer className="border-t border-slate-800 py-6 text-center text-sm text-slate-500">
         © 2026 Susu Circle. Save together. Grow together.

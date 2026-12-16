@@ -1,41 +1,54 @@
 # Susu Circle
 
-**Save together. Grow together.**
-
-Susu Circle is a React-based group savings management interface that helps users view savings groups, monitor member contributions, and track payment status.
+Susu Circle is a React-based savings group management application that helps users manage savings groups, monitor member contributions, and track payment progress.
 
 ## Features
 
-- Display three savings groups.
-- Show group contribution amounts and frequencies.
-- Display group members.
-- Track member payment status using Paid and Pending labels.
-- Show contribution progress for each group.
-- Display an empty-state message when no groups exist.
-- Reusable React components.
+- Load savings groups from a JSON file using Fetch API.
+- Loading and error states.
+- Save application changes using localStorage.
+- View all savings groups.
+- View individual group details.
+- Add and remove group members.
+- Toggle member payment status.
+- Calculate total contributions collected and outstanding.
+- Track payment progress.
+- Navigate between pages using React Router.
+- Custom 404 Not Found page.
 
 ## Technologies Used
 
 - React
-- Vite
 - JavaScript
 - Tailwind CSS
-- HTML
+- React Router DOM
+- Vite
+- Fetch API
+- localStorage
+
+## Application Routes
+
+| Route | Description |
+|---|---|
+| `/` | Home dashboard |
+| `/groups` | View all savings groups |
+| `/groups/:id` | View individual group details |
+| `*` | Not Found page |
 
 ## Project Structure
 
 ```text
 src/
-├── components/
-│   ├── Header.jsx
-│   ├── GroupList.jsx
-│   ├── GroupCard.jsx
-│   └── MemberRow.jsx
-├── data/
-│   └── groups.js
+├── Components/
+├── Pages/
+├── Data/
 ├── App.jsx
-├── index.css
 └── main.jsx
+
+public/
+└── groups.json
+
+screenshots/
 ```
 
 ## Getting Started
@@ -64,29 +77,14 @@ Start the development server:
 npm run dev
 ```
 
-## Learning Objectives
+## Data Persistence
 
-This project demonstrates:
+The application loads its initial savings groups from `public/groups.json`.
 
-- React functional components.
-- Passing data through props.
-- Rendering lists with `map()` and unique keys.
-- Conditional rendering.
-- Component-based application structure.
-- Tailwind CSS styling.
+Changes made to group members and payment statuses are stored in the browser's localStorage and restored when the application is refreshed.
 
-## Project Status
+## Author
 
-**Phase 1 – Week 5: Completed**
+Emmanuel Divine Anderson
 
-This project will be expanded in subsequent weeks with React state, forms, contribution management, validation, and data persistence.
-
----
-
-Built as part of the CodeTrain Africa React learning journey.
-
-**Developer:** Emmanuel Divine Anderson
-
-## Application Preview
-
-![Susu Circle Dashboard](screenshots/dashboard.png)
+GitHub: [Kingjava808](https://github.com/Kingjava808)

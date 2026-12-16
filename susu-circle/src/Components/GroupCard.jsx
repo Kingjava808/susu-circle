@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import MemberRow from "./MemberRow";
 
 function GroupCard({
@@ -45,7 +45,13 @@ function GroupCard({
     <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-lg transition duration-300 hover:border-emerald-500/50">
       <div className="mb-5 flex items-start justify-between">
         <div>
-          <h3 className="text-xl font-bold text-white">{group.name}</h3>
+          <Link
+            to={`/groups/${group.id}`}
+            className="text-xl font-bold text-white transition hover:text-emerald-400"
+          >
+            {group.name}
+          </Link>
+
           <p className="mt-1 text-sm text-slate-400">
             {group.frequency} contributions
           </p>
@@ -105,20 +111,13 @@ function GroupCard({
         )}
       </div>
 
-     <button
-  type="button"
-  onClick={() => {
-    setShowForm(!showForm);
-    console.log("showForm:", !showForm);
-  }}
-  className="mt-4 w-full rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-white"
->
-  {showForm ? "CANCEL FORM" : "OPEN ADD MEMBER FORM"}
-</button>
-
-<div className="mt-4 rounded-lg bg-blue-600 p-4 text-white">
-  React state: {String(showForm)}
-</div>
+      <button
+        type="button"
+        onClick={() => setShowForm(!showForm)}
+        className="mt-4 w-full rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-emerald-400"
+      >
+        {showForm ? "Cancel" : "Add Member"}
+      </button>
 
       {showForm && (
         <form
@@ -157,7 +156,7 @@ function GroupCard({
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-emerald-400"
+            className="w-full rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-emerald-400"
           >
             Save Member
           </button>
@@ -182,3 +181,4 @@ function GroupCard({
 }
 
 export default GroupCard;
+
