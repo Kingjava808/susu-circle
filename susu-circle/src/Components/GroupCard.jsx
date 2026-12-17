@@ -12,18 +12,54 @@ function GroupCard({
   const [memberName, setMemberName] = useState("");
   const [paidStatus, setPaidStatus] = useState("pending");
 
-  const paidCount = group.members.filter(
-    (member) => member.paid
-  ).length;
+  
+const contributions = group.contributions || [];
 
-  const pendingCount = group.members.length - paidCount;
-  const totalCollected = paidCount * group.contributionAmount;
-  const totalDue = pendingCount * group.contributionAmount;
+const memberTotals = group.members.map((member) => {
+  const memberContributions = contributions
+    .filter(
+      (contribution) =>
+        Number(contribution.memberId) === Number(member.id)
+    )
+    .reduce(
+      (total, contribution) => total + Number(contribution.amount),
+      0
+    );
 
-  const progress =
-    group.members.length === 0
-      ? 0
-      : Math.round((paidCount / group.members.length) * 100);
+  return {
+    member,
+    contributed: memberContributions,
+    countedPaid:
+      member.paid ||
+      memberContributions >= Number(group.contributionAmount),
+  };
+});
+
+const paidCount = memberTotals.filter(
+  (item) => item.countedPaid
+).length;
+
+const totalCollected = memberTotals.reduce(
+  (total, item) =>
+    total +
+    Math.max(
+      item.contributed,
+      item.member.paid ? Number(group.contributionAmount) : 0
+    ),
+  0
+);
+
+const totalDue = Math.max(
+  0,
+  group.members.length * Number(group.contributionAmount) -
+    totalCollected
+);
+
+const progress =
+  group.members.length === 0
+    ? 0
+    : Math.round((paidCount / group.members.length) * 100);
+ 
 
   function handleAddMember(event) {
     event.preventDefault();

@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 
 function Navbar() {
@@ -29,6 +28,10 @@ function Navbar() {
           <NavLink to="/groups" className={linkStyle}>
             Groups
           </NavLink>
+
+          <NavLink to="/groups/new" className={linkStyle}>
+            + Create Group
+        </NavLink>
         </div>
       </div>
     </nav>

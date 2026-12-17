@@ -7,6 +7,7 @@ import Home from "./Pages/Home";
 import Groups from "./Pages/Groups";
 import GroupDetails from "./Pages/GroupDetails";
 import NotFound from "./Pages/NotFound";
+import CreateGroup from "./Pages/CreateGroup";
 
 const STORAGE_KEY = "susu-circle-groups";
 
@@ -136,6 +137,50 @@ function App() {
     );
   }
 
+  function createGroup(groupData) {
+  const newGroup = {
+    ...groupData,
+    id:
+      groups.length > 0
+        ? Math.max(...groups.map((group) => Number(group.id))) + 1
+        : 1,
+    members: [],
+    contributions: [],
+  };
+
+  setGroups((currentGroups) => [...currentGroups, newGroup]);
+
+  return newGroup;
+}
+
+function recordContribution(groupId, contributionData) {
+  setGroups((currentGroups) =>
+    currentGroups.map((group) => {
+      if (group.id !== groupId) return group;
+
+      const contributions = group.contributions || [];
+
+      const nextId =
+        contributions.length > 0
+          ? Math.max(...contributions.map((item) => Number(item.id))) + 1
+          : 1;
+
+      return {
+        ...group,
+        contributions: [
+          ...contributions,
+          {
+            ...contributionData,
+            id: nextId,
+            memberId: Number(contributionData.memberId),
+            amount: Number(contributionData.amount),
+          },
+        ],
+      };
+    })
+  );
+}
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-950 text-emerald-400">
@@ -176,20 +221,27 @@ function App() {
               onTogglePayment={toggleMemberPayment}
               onAddMember={addMember}
               onRemoveMember={removeMember}
+              onRecordContribution={recordContribution}
             />
           }
         />
 
         <Route
-          path="/groups/:id"
-          element={
-            <GroupDetails
-              groups={groups}
-              onTogglePayment={toggleMemberPayment}
-              onAddMember={addMember}
-              onRemoveMember={removeMember}
-            />
-          }
+  path="/groups/:id"
+  element={
+    <GroupDetails
+      groups={groups}
+      onTogglePayment={toggleMemberPayment}
+      onAddMember={addMember}
+      onRemoveMember={removeMember}
+      onRecordContribution={recordContribution}
+    />
+  }
+/>
+
+        <Route
+           path="/groups/new"
+           element={<CreateGroup onCreateGroup={createGroup} />}
         />
 
         <Route path="*" element={<NotFound />} />

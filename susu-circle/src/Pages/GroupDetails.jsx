@@ -1,12 +1,13 @@
-
 import { Link, useParams } from "react-router-dom";
 import GroupCard from "../Components/GroupCard";
+import RecordContribution from "./RecordContribution";
 
 function GroupDetails({
   groups,
   onTogglePayment,
   onAddMember,
   onRemoveMember,
+  onRecordContribution,
 }) {
   const { id } = useParams();
 
@@ -37,31 +38,22 @@ function GroupDetails({
         to="/groups"
         className="mb-6 inline-block text-sm text-emerald-400 hover:text-emerald-300"
       >
-        ← Back to Groups
+        Back to Groups
       </Link>
 
-      <section className="mb-8">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-emerald-400">
-          Group details
-        </p>
+      <GroupCard
+        group={group}
+        onTogglePayment={onTogglePayment}
+        onAddMember={onAddMember}
+        onRemoveMember={onRemoveMember}
+      />
 
-        <h2 className="text-3xl font-bold text-white md:text-4xl">
-          {group.name}
-        </h2>
-
-        <p className="mt-3 text-slate-400">
-          View members, track contributions, and manage this savings group.
-        </p>
-      </section>
-
-      <div className="max-w-2xl">
-        <GroupCard
-          group={group}
-          onTogglePayment={onTogglePayment}
-          onAddMember={onAddMember}
-          onRemoveMember={onRemoveMember}
-        />
-      </div>
+      <RecordContribution
+        members={group.members}
+        onRecordContribution={(contributionData) =>
+          onRecordContribution(group.id, contributionData)
+        }
+      />
     </main>
   );
 }
