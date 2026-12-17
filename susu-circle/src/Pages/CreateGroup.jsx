@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Field from "../Components/Field";
+import useGroups from "../Hooks/useGroups";
 
 // Validation stays outside the component.
 function validateCreateGroup(values) {
@@ -30,8 +31,9 @@ function validateCreateGroup(values) {
   return errors;
 }
 
-function CreateGroup({ onCreateGroup }) {
+function CreateGroup() {
   const navigate = useNavigate();
+  const { createGroup } = useGroups();
 
   const [values, setValues] = useState({
     name: "",
@@ -59,7 +61,7 @@ function CreateGroup({ onCreateGroup }) {
 
     if (Object.keys(validationErrors).length > 0) return;
 
-    const newGroup = onCreateGroup({
+    const newGroup = createGroup({
       ...values,
       contributionAmount: Number(values.contributionAmount),
     });

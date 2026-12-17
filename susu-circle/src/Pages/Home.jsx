@@ -1,7 +1,10 @@
 
 import { Link } from "react-router-dom";
+import useGroups from "../Hooks/useGroups";
 
-function Home({ groups }) {
+function Home() {
+  const { groups } = useGroups();
+
   const totalGroups = groups.length;
 
   const totalMembers = groups.reduce(

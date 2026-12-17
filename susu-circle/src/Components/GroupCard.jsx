@@ -1,16 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import MemberRow from "./MemberRow";
+import useGroups from "../Hooks/useGroups";
 
-function GroupCard({
-  group,
-  onTogglePayment,
-  onAddMember,
-  onRemoveMember,
-}) {
+function GroupCard({ group }) {
   const [showForm, setShowForm] = useState(false);
   const [memberName, setMemberName] = useState("");
   const [paidStatus, setPaidStatus] = useState("pending");
+  const { toggleMemberPayment, addMember, removeMember } = useGroups();
 
   
 const contributions = group.contributions || [];
@@ -66,7 +63,7 @@ const progress =
 
     if (!memberName.trim()) return;
 
-    onAddMember(
+    addMember(
       group.id,
       memberName.trim(),
       paidStatus === "paid"
@@ -140,8 +137,8 @@ const progress =
             <MemberRow
               key={member.id}
               member={member}
-              onToggle={() => onTogglePayment(group.id, member.id)}
-              onRemove={() => onRemoveMember(group.id, member.id)}
+              onToggle={() => toggleMemberPayment(group.id, member.id)}
+              onRemove={() => removeMember(group.id, member.id)}
             />
           ))
         )}

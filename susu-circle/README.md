@@ -32,6 +32,7 @@ Susu Circle is a React-based savings group management application that helps use
 |---|---|
 | `/` | Home dashboard |
 | `/groups` | View all savings groups |
+| `/groups/new` | Create a new savings group |
 | `/groups/:id` | View individual group details |
 | `*` | Not Found page |
 
@@ -40,6 +41,12 @@ Susu Circle is a React-based savings group management application that helps use
 ```text
 src/
 ├── Components/
+├── Context/
+│   └── GroupsContext.jsx
+├── Hooks/
+│   ├── useFetch.js
+│   ├── useGroups.js
+│   └── useLocalStorage.js
 ├── Pages/
 ├── Data/
 ├── App.jsx
@@ -79,9 +86,47 @@ npm run dev
 
 ## Data Persistence
 
-The application loads its initial savings groups from `public/groups.json`.
+When no saved groups are available, the application loads starter groups from `public/groups.json`. After a successful load, those groups are saved in the browser's localStorage. If a saved group array is already present, it is used instead of loading the starter groups.
 
-Changes made to group members and payment statuses are stored in the browser's localStorage and restored when the application is refreshed.
+Changes to groups, members, payment statuses, and recorded contributions are stored in localStorage and restored when the application is refreshed.
+
+## Context and Custom Hooks
+
+### GroupsContext and GroupsProvider
+
+React Context lets components share values without passing them through every intermediate component as props. Susu Circle's `GroupsContext` holds the shared group data and management functions.
+
+`GroupsProvider` creates that shared value and wraps the application in `src/main.jsx`. This makes the same group data and actions available to pages and components throughout the app. It provides:
+
+- `groups`: the current groups, using saved groups when available and otherwise the starter groups.
+- `loading`, `error`, and `retry`: the starter-group loading status, any loading error as a message, and a function to try loading again.
+- `createGroup`, `addMember`, `removeMember`, and `toggleMemberPayment`: actions for managing groups and their members.
+- `recordContribution`: an action for adding a contribution to a group.
+
+### useGroups
+
+Components call the custom `useGroups()` hook to read the context, for example to get `groups` or call a management action. The hook throws an error if the context is missing. This makes using it outside `GroupsProvider` fail clearly instead of returning unavailable group data or actions.
+
+### useLocalStorage
+
+`useLocalStorage(key, initialValue)` initializes state by reading and parsing the value stored under `key` in localStorage. If there is no saved value, it uses `initialValue`. It returns a pair: the current value and a setter, just like React's `useState`.
+
+When the value changes, the hook serializes it and saves it to localStorage. If the value is `undefined`, it removes that key instead. In Susu Circle, `GroupsProvider` uses this hook with the `susu-circle-groups` key to store saved groups.
+
+### useFetch
+
+`useFetch(url, enabled)` loads JSON from a URL when enabled. The provider uses it to request `/groups.json` only when there is no saved groups array. The hook returns:
+
+- `data`: the response data, or `null` when the request is disabled or no data is available.
+- `loading`: whether a request is in progress.
+- `error`: an `Error` if the request fails, or `null` otherwise.
+- `refetch`: a function that starts the request again.
+
+After starter groups load successfully, `GroupsProvider` saves them only if saved groups are still unavailable. It also skips the fetch when a saved group array already exists, so starter data does not overwrite existing saved groups.
+
+### How They Work Together
+
+`GroupsProvider` uses `useLocalStorage` to restore and persist groups, and `useFetch` to load starter data when needed. It puts the groups and management actions into `GroupsContext`. Components use `useGroups()` to access that shared state and those actions without receiving them as props.
 
 ## Author
 

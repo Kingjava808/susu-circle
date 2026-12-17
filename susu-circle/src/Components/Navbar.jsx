@@ -1,6 +1,21 @@
 import { NavLink } from "react-router-dom";
+import useGroups from "../Hooks/useGroups";
 
 function Navbar() {
+  const { groups } = useGroups();
+  const totalContributions = groups.reduce(
+    (total, group) =>
+      total +
+      (Array.isArray(group.contributions)
+        ? group.contributions.reduce(
+            (groupTotal, contribution) =>
+              groupTotal + Number(contribution.amount),
+            0
+          )
+        : 0),
+    0
+  );
+
   const linkStyle = ({ isActive }) =>
     `rounded-lg px-4 py-2 text-sm font-medium transition ${
       isActive
@@ -31,7 +46,10 @@ function Navbar() {
 
           <NavLink to="/groups/new" className={linkStyle}>
             + Create Group
-        </NavLink>
+          </NavLink>
+          <span className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-400">
+            Collected: GH₵{totalContributions.toFixed(2)}
+          </span>
         </div>
       </div>
     </nav>

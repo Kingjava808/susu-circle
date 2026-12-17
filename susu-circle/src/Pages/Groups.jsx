@@ -1,12 +1,7 @@
 
 import GroupList from "../Components/GroupList";
 
-function Groups({
-  groups,
-  onTogglePayment,
-  onAddMember,
-  onRemoveMember,
-}) {
+function Groups() {
   return (
     <main className="mx-auto max-w-7xl px-6 py-10">
       <section className="mb-10">
@@ -24,12 +19,7 @@ function Groups({
         </p>
       </section>
 
-      <GroupList
-        groups={groups}
-        onTogglePayment={onTogglePayment}
-        onAddMember={onAddMember}
-        onRemoveMember={onRemoveMember}
-      />
+      <GroupList />
     </main>
   );
 }

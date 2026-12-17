@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Field from "../Components/Field";
+import useGroups from "../Hooks/useGroups";
 
 // Keep validation separate from the component.
 function validateContribution(values) {
@@ -33,7 +34,11 @@ function validateContribution(values) {
   return errors;
 }
 
-function RecordContribution({ members, onRecordContribution }) {
+function RecordContribution({ groupId }) {
+  const { groups, recordContribution } = useGroups();
+  const group = groups.find((item) => item.id === groupId);
+  const members = group?.members || [];
+
   const [values, setValues] = useState({
     memberId: "",
     amount: "",
@@ -62,7 +67,7 @@ function RecordContribution({ members, onRecordContribution }) {
 
     if (Object.keys(validationErrors).length > 0) return;
 
-    onRecordContribution(values);
+    recordContribution(groupId, values);
 
     setValues({
       memberId: "",

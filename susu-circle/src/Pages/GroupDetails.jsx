@@ -1,15 +1,11 @@
 import { Link, useParams } from "react-router-dom";
 import GroupCard from "../Components/GroupCard";
+import useGroups from "../Hooks/useGroups";
 import RecordContribution from "./RecordContribution";
 
-function GroupDetails({
-  groups,
-  onTogglePayment,
-  onAddMember,
-  onRemoveMember,
-  onRecordContribution,
-}) {
+function GroupDetails() {
   const { id } = useParams();
+  const { groups } = useGroups();
 
   const group = groups.find(
     (item) => String(item.id) === id
@@ -41,19 +37,9 @@ function GroupDetails({
         Back to Groups
       </Link>
 
-      <GroupCard
-        group={group}
-        onTogglePayment={onTogglePayment}
-        onAddMember={onAddMember}
-        onRemoveMember={onRemoveMember}
-      />
+      <GroupCard group={group} />
 
-      <RecordContribution
-        members={group.members}
-        onRecordContribution={(contributionData) =>
-          onRecordContribution(group.id, contributionData)
-        }
-      />
+      <RecordContribution groupId={group.id} />
     </main>
   );
 }

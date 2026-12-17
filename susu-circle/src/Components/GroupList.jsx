@@ -1,11 +1,9 @@
 import GroupCard from "./GroupCard";
+import useGroups from "../Hooks/useGroups";
 
-function GroupList({
-  groups,
-  onTogglePayment,
-  onAddMember,
-  onRemoveMember,
-}) {
+function GroupList() {
+  const { groups } = useGroups();
+
   if (groups.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900 p-12 text-center">
@@ -25,9 +23,6 @@ function GroupList({
         <GroupCard
           key={group.id}
           group={group}
-          onTogglePayment={onTogglePayment}
-          onAddMember={onAddMember}
-          onRemoveMember={onRemoveMember}
         />
       ))}
     </div>
