@@ -1,20 +1,57 @@
 import { NavLink } from "react-router-dom";
 import useGroups from "../Hooks/useGroups";
+import useLocalStorage from "../Hooks/useLocalStorage";
 
 function Navbar() {
   const { groups } = useGroups();
+  const [excludedContributionIds, setExcludedContributionIds] =
+    useLocalStorage("susu-circle-dashboard-excluded-contributions", []);
+  const excludedIds = new Set(
+    (Array.isArray(excludedContributionIds)
+      ? excludedContributionIds
+      : []
+    ).map(String)
+  );
+
   const totalContributions = groups.reduce(
     (total, group) =>
       total +
       (Array.isArray(group.contributions)
         ? group.contributions.reduce(
-            (groupTotal, contribution) =>
-              groupTotal + Number(contribution.amount),
+            (groupTotal, contribution) => {
+              if (
+                contribution.id !== undefined &&
+                contribution.id !== null &&
+                excludedIds.has(String(contribution.id))
+              ) {
+                return groupTotal;
+              }
+
+              return groupTotal + Number(contribution.amount);
+            },
             0
           )
         : 0),
     0
   );
+
+  function handleResetTotal() {
+    const confirmed = window.confirm(
+      "Reset the displayed collected total? Contribution records will remain unchanged."
+    );
+
+    if (!confirmed) return;
+
+    const contributionIds = groups.flatMap((group) =>
+      Array.isArray(group.contributions)
+        ? group.contributions
+            .map((contribution) => contribution.id)
+            .filter((id) => id !== undefined && id !== null)
+        : []
+    );
+
+    setExcludedContributionIds(contributionIds);
+  }
 
   const linkStyle = ({ isActive }) =>
     `rounded-lg px-4 py-2 text-sm font-medium transition ${
@@ -47,9 +84,18 @@ function Navbar() {
           <NavLink to="/groups/new" className={linkStyle}>
             + Create Group
           </NavLink>
-          <span className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-400">
-            Collected: GH₵{totalContributions.toFixed(2)}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-400">
+              Collected: GH₵{totalContributions.toFixed(2)}
+            </span>
+            <button
+              type="button"
+              onClick={handleResetTotal}
+              className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+            >
+              Reset Total
+            </button>
+          </div>
         </div>
       </div>
     </nav>

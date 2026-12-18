@@ -13,10 +13,11 @@ function App() {
   const {
     loading,
     error,
+    initialized,
     retry,
   } = useGroups();
 
-  if (loading) {
+  if (loading && !initialized) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-950 text-emerald-400">
         Loading your savings groups...
@@ -24,7 +25,7 @@ function App() {
     );
   }
 
-  if (error) {
+  if (error && !initialized) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-950 text-white">
         <p className="text-red-400">{error}</p>
@@ -41,6 +42,20 @@ function App() {
   return (
     <div className="min-h-screen bg-slate-950">
       <Navbar />
+
+      {error && (
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 pt-4">
+          <p role="alert" className="text-sm text-red-400">
+            {error}
+          </p>
+          <button
+            onClick={retry}
+            className="rounded-lg bg-emerald-500 px-5 py-2 font-semibold text-slate-950"
+          >
+            Try Again
+          </button>
+        </div>
+      )}
 
       <Routes>
         <Route

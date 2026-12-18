@@ -1,62 +1,75 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import api from "../api";
 
 function useFetch(url, enabled = true) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState(null);
-  const [requestNumber, setRequestNumber] = useState(0);
+  const requestId = useRef(0);
+  const controllers = useRef(new Set());
 
-  useEffect(() => {
-    if (!enabled) {
-      return undefined;
-    }
+  const fetchData = useCallback(async () => {
+    if (!enabled) return null;
 
     const controller = new AbortController();
-    let isCurrentRequest = true;
+    const currentRequestId = ++requestId.current;
+    controllers.current.add(controller);
+    setLoading(true);
+    setError(null);
 
-    async function fetchData() {
-      setLoading(true);
-      setError(null);
+    try {
+      const response = await api.get(url, {
+        signal: controller.signal,
+      });
 
-      try {
-        const response = await fetch(url, { signal: controller.signal });
+      if (currentRequestId === requestId.current) {
+        setData(response.data);
+      }
 
-        if (!response.ok) {
-          throw new Error(
-            `Request failed with status ${response.status} for ${url}.`
-          );
-        }
+      return response.data;
+    } catch (cause) {
+      if (controller.signal.aborted) return null;
 
-        const result = await response.json();
+      const fetchError =
+        cause instanceof Error
+          ? cause
+          : new Error("An unexpected error occurred.");
 
-        if (isCurrentRequest) {
-          setData(result);
-        }
-      } catch (cause) {
-        if (isCurrentRequest && !controller.signal.aborted) {
-          const fetchError =
-            cause instanceof Error
-              ? cause
-              : new Error("An unexpected error occurred while fetching data.");
-          setError(fetchError);
-        }
-      } finally {
-        if (isCurrentRequest) {
-          setLoading(false);
-        }
+      if (currentRequestId === requestId.current) {
+        setError(fetchError);
+      }
+
+      throw fetchError;
+    } finally {
+      controllers.current.delete(controller);
+      if (currentRequestId === requestId.current) {
+        setLoading(false);
       }
     }
+  }, [url, enabled]);
 
-    fetchData();
+  useEffect(() => {
+    let cancelled = false;
+    const activeControllers = controllers.current;
+
+    if (enabled) {
+      Promise.resolve().then(() => {
+        if (!cancelled) {
+          fetchData().catch(() => {});
+        }
+      });
+    }
 
     return () => {
-      isCurrentRequest = false;
-      controller.abort();
+      cancelled = true;
+      requestId.current += 1;
+      activeControllers.forEach((controller) => controller.abort());
+      activeControllers.clear();
     };
-  }, [url, enabled, requestNumber]);
+  }, [enabled, fetchData]);
 
   function refetch() {
-    setRequestNumber((currentNumber) => currentNumber + 1);
+    return fetchData();
   }
 
   return {

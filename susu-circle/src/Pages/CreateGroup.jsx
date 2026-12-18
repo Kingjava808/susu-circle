@@ -33,7 +33,7 @@ function validateCreateGroup(values) {
 
 function CreateGroup() {
   const navigate = useNavigate();
-  const { createGroup } = useGroups();
+  const { createGroup, saving, actionError, clearActionError } = useGroups();
 
   const [values, setValues] = useState({
     name: "",
@@ -53,28 +53,33 @@ function CreateGroup() {
     }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    clearActionError();
 
     const validationErrors = validateCreateGroup(values);
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length > 0) return;
 
-    const newGroup = createGroup({
-      ...values,
-      contributionAmount: Number(values.contributionAmount),
-    });
+    try {
+      const newGroup = await createGroup({
+        ...values,
+        contributionAmount: Number(values.contributionAmount),
+      });
 
-    setValues({
-      name: "",
-      contributionAmount: "",
-      frequency: "Weekly",
-      startDate: "",
-    });
+      setValues({
+        name: "",
+        contributionAmount: "",
+        frequency: "Weekly",
+        startDate: "",
+      });
 
-    setErrors({});
-    navigate(`/groups/${newGroup.id}`);
+      setErrors({});
+      navigate(`/groups/${newGroup.id}`);
+    } catch {
+      // The context displays the server error.
+    }
   }
 
   return (
@@ -131,11 +136,18 @@ function CreateGroup() {
           error={errors.startDate}
         />
 
+        {actionError && (
+          <p role="alert" className="mt-4 text-sm text-red-400">
+            {actionError}
+          </p>
+        )}
+
         <button
           type="submit"
-          className="mt-4 w-full rounded-lg bg-emerald-500 px-5 py-3 font-semibold text-slate-950 transition hover:bg-emerald-400"
+          disabled={saving}
+          className="mt-4 w-full rounded-lg bg-emerald-500 px-5 py-3 font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Create Group
+          {saving ? "Creating Group..." : "Create Group"}
         </button>
       </form>
     </main>

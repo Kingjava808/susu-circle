@@ -1,77 +1,116 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import MemberRow from "./MemberRow";
 import useGroups from "../Hooks/useGroups";
 
 function GroupCard({ group }) {
+  const navigate = useNavigate();
+
   const [showForm, setShowForm] = useState(false);
   const [memberName, setMemberName] = useState("");
   const [paidStatus, setPaidStatus] = useState("pending");
-  const { toggleMemberPayment, addMember, removeMember } = useGroups();
+  const [message, setMessage] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
-  
-const contributions = group.contributions || [];
+  const {
+    toggleMemberPayment,
+    addMember,
+    removeMember,
+    removeGroup,
+    saving,
+    actionError,
+    clearActionError,
+  } = useGroups();
 
-const memberTotals = group.members.map((member) => {
-  const memberContributions = contributions
-    .filter(
-      (contribution) =>
-        Number(contribution.memberId) === Number(member.id)
-    )
-    .reduce(
-      (total, contribution) => total + Number(contribution.amount),
-      0
-    );
+  const contributions = group.contributions || [];
+  const members = group.members || [];
 
-  return {
-    member,
-    contributed: memberContributions,
-    countedPaid:
-      member.paid ||
-      memberContributions >= Number(group.contributionAmount),
-  };
-});
+  const memberTotals = members.map((member) => {
+    const memberContributions = contributions
+      .filter(
+        (contribution) =>
+          Number(contribution.memberId) === Number(member.id)
+      )
+      .reduce(
+        (total, contribution) => total + Number(contribution.amount),
+        0
+      );
 
-const paidCount = memberTotals.filter(
-  (item) => item.countedPaid
-).length;
+    return {
+      member,
+      contributed: memberContributions,
+      countedPaid:
+        member.paid ||
+        memberContributions >= Number(group.contributionAmount),
+    };
+  });
 
-const totalCollected = memberTotals.reduce(
-  (total, item) =>
-    total +
-    Math.max(
-      item.contributed,
-      item.member.paid ? Number(group.contributionAmount) : 0
-    ),
-  0
-);
+  const paidCount = memberTotals.filter(
+    (item) => item.countedPaid
+  ).length;
 
-const totalDue = Math.max(
-  0,
-  group.members.length * Number(group.contributionAmount) -
-    totalCollected
-);
+  const totalCollected = memberTotals.reduce(
+    (total, item) =>
+      total +
+      Math.max(
+        item.contributed,
+        item.member.paid ? Number(group.contributionAmount) : 0
+      ),
+    0
+  );
 
-const progress =
-  group.members.length === 0
-    ? 0
-    : Math.round((paidCount / group.members.length) * 100);
- 
+  const totalDue = Math.max(
+    0,
+    members.length * Number(group.contributionAmount) - totalCollected
+  );
 
-  function handleAddMember(event) {
+  const progress =
+    members.length === 0
+      ? 0
+      : Math.round((paidCount / members.length) * 100);
+
+  async function handleAddMember(event) {
     event.preventDefault();
+    clearActionError();
 
     if (!memberName.trim()) return;
 
-    addMember(
-      group.id,
-      memberName.trim(),
-      paidStatus === "paid"
+    try {
+      await addMember(
+        group.id,
+        memberName.trim(),
+        paidStatus === "paid"
+      );
+
+      setMemberName("");
+      setPaidStatus("pending");
+      setShowForm(false);
+      setMessage("Member added successfully!");
+    } catch {
+      setMessage("");
+    }
+  }
+
+  async function handleRemoveGroup() {
+    if (deleting || saving) return;
+
+    clearActionError();
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${group.name}" and all its records?`
     );
 
-    setMemberName("");
-    setPaidStatus("pending");
-    setShowForm(false);
+    if (!confirmed) return;
+
+    setDeleting(true);
+
+    try {
+      await removeGroup(group.id);
+      navigate("/groups");
+    } catch {
+      // The context displays the server error.
+    } finally {
+      setDeleting(false);
+    }
   }
 
   return (
@@ -100,7 +139,7 @@ const progress =
           Contribution per member
         </p>
         <p className="mt-1 text-2xl font-bold text-white">
-          GH₵{group.contributionAmount.toFixed(2)}
+          GH₵{Number(group.contributionAmount).toFixed(2)}
         </p>
       </div>
 
@@ -123,22 +162,27 @@ const progress =
       <div className="mb-3 flex items-center justify-between">
         <h4 className="font-semibold text-white">Group Members</h4>
         <span className="text-xs text-slate-400">
-          {paidCount} of {group.members.length} members paid
+          {paidCount} of {members.length} members paid
         </span>
       </div>
 
       <div>
-        {group.members.length === 0 ? (
+        {members.length === 0 ? (
           <p className="py-4 text-center text-sm text-slate-500">
             No members in this group yet.
           </p>
         ) : (
-          group.members.map((member) => (
+          members.map((member) => (
             <MemberRow
               key={member.id}
               member={member}
               onToggle={() => toggleMemberPayment(group.id, member.id)}
               onRemove={() => removeMember(group.id, member.id)}
+              onActionStart={() => setMessage("")}
+              onRemoveSuccess={() =>
+                setMessage("Member removed successfully!")
+              }
+              clearActionError={clearActionError}
             />
           ))
         )}
@@ -189,11 +233,20 @@ const progress =
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-emerald-400"
+            disabled={saving}
+            className="w-full rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
           >
-            Save Member
+            {saving ? "Saving..." : "Save Member"}
           </button>
         </form>
+      )}
+
+      {message && (
+        <p className="mt-3 text-sm text-emerald-400">{message}</p>
+      )}
+
+      {actionError && (
+        <p className="mt-3 text-sm text-red-400">{actionError}</p>
       )}
 
       <div className="mt-5 border-t border-slate-800 pt-4">
@@ -209,9 +262,17 @@ const progress =
           />
         </div>
       </div>
+
+      <button
+        type="button"
+        onClick={handleRemoveGroup}
+        disabled={saving || deleting}
+        className="mt-5 w-full rounded-lg border border-red-500/40 px-4 py-2 text-sm font-semibold text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
+      >
+        {deleting ? "Deleting..." : "Delete Group"}
+      </button>
     </div>
   );
 }
 
 export default GroupCard;
-

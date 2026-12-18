@@ -2,7 +2,6 @@ import { useState } from "react";
 import Field from "../Components/Field";
 import useGroups from "../Hooks/useGroups";
 
-// Keep validation separate from the component.
 function validateContribution(values) {
   const errors = {};
 
@@ -35,8 +34,18 @@ function validateContribution(values) {
 }
 
 function RecordContribution({ groupId }) {
-  const { groups, recordContribution } = useGroups();
-  const group = groups.find((item) => item.id === groupId);
+  const {
+    groups,
+    recordContribution,
+    saving,
+    actionError,
+    clearActionError,
+  } = useGroups();
+
+  const group = groups.find(
+    (item) => String(item.id) === String(groupId)
+  );
+
   const members = group?.members || [];
 
   const [values, setValues] = useState({
@@ -57,9 +66,10 @@ function RecordContribution({ groupId }) {
     }));
 
     setSuccess("");
+    clearActionError();
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const validationErrors = validateContribution(values);
@@ -67,16 +77,20 @@ function RecordContribution({ groupId }) {
 
     if (Object.keys(validationErrors).length > 0) return;
 
-    recordContribution(groupId, values);
+    try {
+      await recordContribution(groupId, values);
 
-    setValues({
-      memberId: "",
-      amount: "",
-      date: "",
-    });
+      setValues({
+        memberId: "",
+        amount: "",
+        date: "",
+      });
 
-    setErrors({});
-    setSuccess("Contribution recorded successfully!");
+      setErrors({});
+      setSuccess("Contribution recorded successfully!");
+    } catch {
+      // The context displays the server error.
+    }
   }
 
   return (
@@ -132,16 +146,19 @@ function RecordContribution({ groupId }) {
           />
 
           {success && (
-            <p className="mb-4 text-sm text-emerald-400">
-              {success}
-            </p>
+            <p className="mb-4 text-sm text-emerald-400">{success}</p>
+          )}
+
+          {actionError && (
+            <p className="mb-4 text-sm text-red-400">{actionError}</p>
           )}
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-emerald-500 px-5 py-3 font-semibold text-slate-950 transition hover:bg-emerald-400"
+            disabled={saving}
+            className="w-full rounded-lg bg-emerald-500 px-5 py-3 font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Save Contribution
+            {saving ? "Saving Contribution..." : "Save Contribution"}
           </button>
         </form>
       )}

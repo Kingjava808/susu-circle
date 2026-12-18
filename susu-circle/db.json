@@ -1,0 +1,143 @@
+{
+  "groups": [
+    {
+      "id": "1",
+      "name": "Future Builders",
+      "contributionAmount": 100,
+      "frequency": "Weekly",
+      "startDate": "2026-12-01"
+    },
+    {
+      "id": "2",
+      "name": "Dream Savers",
+      "contributionAmount": 200,
+      "frequency": "Monthly",
+      "startDate": "2026-12-01"
+    },
+    {
+      "id": "3",
+      "name": "Wealth Circle",
+      "contributionAmount": 150,
+      "frequency": "Weekly",
+      "startDate": "2026-12-01"
+    }
+  ],
+  "members": [
+    {
+      "id": "1",
+      "groupId": "1",
+      "name": "Emmanuel",
+      "paid": true
+    },
+    {
+      "id": "2",
+      "groupId": "1",
+      "name": "Michael",
+      "paid": false
+    },
+    {
+      "id": "3",
+      "groupId": "1",
+      "name": "Sarah",
+      "paid": true
+    },
+    {
+      "id": "4",
+      "groupId": "1",
+      "name": "Daniel",
+      "paid": false
+    },
+    {
+      "id": "5",
+      "groupId": "2",
+      "name": "Grace",
+      "paid": true
+    },
+    {
+      "id": "6",
+      "groupId": "2",
+      "name": "James",
+      "paid": false
+    },
+    {
+      "id": "7",
+      "groupId": "2",
+      "name": "Esther",
+      "paid": true
+    },
+    {
+      "id": "8",
+      "groupId": "3",
+      "name": "David",
+      "paid": false
+    },
+    {
+      "id": "9",
+      "groupId": "3",
+      "name": "Linda",
+      "paid": true
+    },
+    {
+      "id": "10",
+      "groupId": "3",
+      "name": "Joseph",
+      "paid": true
+    },
+    {
+      "groupId": "2",
+      "name": "Steve",
+      "paid": false,
+      "id": "0QlvNgJ"
+    },
+    {
+      "groupId": "3",
+      "name": "Joe",
+      "paid": false,
+      "id": "LxIIpw2"
+    }
+  ],
+  "contributions": [
+    {
+      "groupId": "1",
+      "memberId": "2",
+      "amount": 100,
+      "date": "2026-12-17",
+      "id": 1
+    },
+    {
+      "groupId": "1",
+      "memberId": "3",
+      "amount": 200,
+      "date": "2026-12-18",
+      "id": 2
+    },
+    {
+      "groupId": "2",
+      "memberId": "5",
+      "amount": 100,
+      "date": "2026-12-18",
+      "id": 3
+    },
+    {
+      "groupId": "2",
+      "memberId": "7",
+      "amount": 200,
+      "date": "2026-12-18",
+      "id": 4
+    },
+    {
+      "groupId": "1",
+      "memberId": "1",
+      "amount": 46,
+      "date": "2026-12-18",
+      "id": 5
+    },
+    {
+      "groupId": "1",
+      "memberId": "1",
+      "amount": 100,
+      "date": "2026-12-18",
+      "id": 7
+    }
+  ]
+}

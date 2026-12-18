@@ -5,11 +5,35 @@ import RecordContribution from "./RecordContribution";
 
 function GroupDetails() {
   const { id } = useParams();
-  const { groups } = useGroups();
+  const { groups, loading, error, retry, initialized } = useGroups();
 
   const group = groups.find(
-    (item) => String(item.id) === id
+    (item) => String(item.id) === String(id)
   );
+
+  if (loading && !initialized) {
+    return (
+      <main className="mx-auto max-w-7xl px-6 py-10">
+        <p className="text-slate-400">Loading savings group...</p>
+      </main>
+    );
+  }
+
+  if (error && !initialized) {
+    return (
+      <main className="mx-auto max-w-7xl px-6 py-10">
+        <p className="text-red-400">{error}</p>
+
+        <button
+          type="button"
+          onClick={retry}
+          className="mt-4 rounded-lg bg-emerald-500 px-5 py-2 font-semibold text-slate-950"
+        >
+          Try Again
+        </button>
+      </main>
+    );
+  }
 
   if (!group) {
     return (
